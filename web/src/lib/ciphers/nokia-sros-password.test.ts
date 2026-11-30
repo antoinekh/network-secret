@@ -34,7 +34,7 @@ describe("nokia sros password", () => {
   });
 
   it("is marked one-way and its decode throws", async () => {
-    expect(nokiaSrosPassword.oneWay).toBe(true);
+    expect(nokiaSrosPassword.protection.type).toBe("hash");
     await expect(nokiaSrosPassword.decode(VECTOR_HASH)).rejects.toThrow(
       /cannot be decoded/,
     );

@@ -156,9 +156,7 @@ export const nokiaSrosPassword: Cipher = {
   magic: MAGIC,
   tagline:
     "SR OS's bcrypt hash for local user passwords. One-way: you can verify a password against it, not recover one.",
-  reversible: false,
-  keyed: false,
-  oneWay: true,
+  protection: { type: "hash" },
   status: "available",
   notes: [
     "bcrypt over a 22-character salt, giving a 31-character digest; SR OS always hashes at cost 10.",

@@ -124,8 +124,7 @@ export const juniper9: Cipher = {
   vendor: "Juniper/HPE",
   magic: "$9$",
   tagline: "Juniper/HPE type 9 ($9$): reversible, keyless obfuscation for JUNOS secrets.",
-  reversible: true,
-  keyed: false,
+  protection: { type: "obfuscation" },
   status: "available",
   notes: [
     "$9$ is a substitution cipher, not real cryptography: it is reversible by anyone, with no key.",

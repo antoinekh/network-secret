@@ -33,9 +33,7 @@ export const ciscoType9: Cipher = {
   magic: "$9$",
   tagline:
     "IOS's scrypt password hash, the successor to type 8. One-way, and deliberately memory-hard, so it takes a moment.",
-  reversible: false,
-  keyed: false,
-  oneWay: true,
+  protection: { type: "hash" },
   status: "available",
   notes: [
     "scrypt with N=16384, r=1 and p=1 over a 14-character salt, giving a 32-byte digest.",

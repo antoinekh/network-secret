@@ -14,6 +14,7 @@ All notable changes to this project are documented here. This covers both the Py
 ### Changed
 
 - Website: every change to the open vendor menu goes through one function (`nextOpenVendor` in `web/src/lib/nav.ts`).
+- Website: a converter declares how it protects its secret with one `protection` field (`obfuscation`, `encryption` with its `keyLabel`, or `hash`) in place of the `reversible`, `keyed`, `keyLabel` and `oneWay` fields, so a format can no longer claim contradictory properties.
 
 ## v0.4.0 - 2026-08-20
 

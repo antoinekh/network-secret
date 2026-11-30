@@ -9,7 +9,7 @@
 
   type Mode = "decode" | "encode" | "verify";
 
-  const oneWay = $derived(cipher.oneWay === true);
+  const oneWay = $derived(cipher.protection.type === "hash");
   // One-way formats have nothing to decode, so their pair is Hash / Verify.
   const modes = $derived<Mode[]>(oneWay ? ["encode", "verify"] : ["decode", "encode"]);
 
@@ -134,15 +134,15 @@
       </label>
     {/if}
 
-    {#if cipher.keyed}
+    {#if cipher.protection.type === "encryption"}
       <label class="field">
-        <span class="lab eyebrow">{cipher.keyLabel ?? "Key"}</span>
+        <span class="lab eyebrow">{cipher.protection.keyLabel}</span>
         <span class="key-wrap">
           <input
             class="mono in"
             type={showKey ? "text" : "password"}
             bind:value={key}
-            placeholder={(cipher.keyLabel ?? "key").toLowerCase()}
+            placeholder={cipher.protection.keyLabel.toLowerCase()}
             spellcheck="false"
             autocomplete="off"
           />
@@ -194,7 +194,7 @@
     {/if}
   </div>
 
-  {#if mode === "encode" && cipher.reversible}
+  {#if mode === "encode" && cipher.protection.type === "obfuscation"}
     <p class="hint mono">
       Output varies on every run (random filler); all forms decode to the same value.
     </p>

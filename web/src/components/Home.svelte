@@ -64,11 +64,11 @@
             </span>
             <span class="badges">
               <Badge label={c.vendor} />
-              {#if c.oneWay}
+              {#if c.protection.type === "hash"}
                 <Badge label="One-way" tone="accent" />
-              {:else if c.reversible}
+              {:else if c.protection.type === "obfuscation"}
                 <Badge label="Reversible" />
-              {:else if c.keyed}
+              {:else}
                 <Badge label="Keyed" tone="accent" />
               {/if}
             </span>

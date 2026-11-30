@@ -52,9 +52,7 @@ export const ciscoType8: Cipher = {
   magic: "$8$",
   tagline:
     "IOS's PBKDF2-SHA256 password hash for local users and enable secrets. One-way: you can verify a password against it, not recover one.",
-  reversible: false,
-  keyed: false,
-  oneWay: true,
+  protection: { type: "hash" },
   status: "available",
   notes: [
     "PBKDF2-HMAC-SHA256 with 20000 iterations over a 14-character salt, giving a 32-byte digest.",

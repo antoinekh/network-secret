@@ -15,16 +15,6 @@ vi.mock("../lib/router", () => ({
 }));
 
 describe("catalogue badges", () => {
-  it("gives every available converter a property badge", () => {
-    for (const entry of catalogue) {
-      if (entry.kind !== "converter" || entry.status !== "available") continue;
-      expect(
-        entry.oneWay === true || entry.reversible === true || entry.keyed === true,
-        `${entry.id} would render with no property badge`,
-      ).toBe(true);
-    }
-  });
-
   it("names every vendor in the catalogue exactly once", () => {
     const vendors = [...new Set(catalogue.map((c) => c.vendor))];
     expect(vendors).toEqual(["Juniper/HPE", "Nokia SR OS", "Cisco IOS"]);

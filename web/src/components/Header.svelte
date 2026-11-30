@@ -101,7 +101,7 @@
                       class:current={isActive($path, `/${entry.id}`)}
                       href={`/${entry.id}`}
                       use:link
-                      >{entry.name}{#if entry.oneWay}<span class="pill">one-way</span>{/if}</a
+                      >{entry.name}{#if entry.protection.type === "hash"}<span class="pill">one-way</span>{/if}</a
                     >
                   {:else}
                     <span class="item disabled" aria-disabled="true"

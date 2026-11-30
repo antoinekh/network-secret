@@ -16,13 +16,11 @@
       <p class="tag">{cipher.tagline}</p>
       <div class="badges">
         <Badge label={cipher.vendor} />
-        {#if cipher.oneWay}
+        {#if cipher.protection.type === "hash"}
           <Badge label="One-way hash" tone="accent" />
-        {/if}
-        {#if cipher.reversible}
+        {:else if cipher.protection.type === "obfuscation"}
           <Badge label="Reversible · keyless" />
-        {/if}
-        {#if cipher.keyed}
+        {:else}
           <Badge label="Keyed" tone="accent" />
         {/if}
         {#if cipher.status === "planned"}
@@ -55,9 +53,9 @@
         <li>{note}</li>
       {/each}
     </ul>
-    {#if cipher.keyed && !cipher.reversible}
+    {#if cipher.protection.type === "encryption"}
       <div class="warn mono">
-        Keep the {(cipher.keyLabel ?? "key").toLowerCase()} secret; anyone who has it can decrypt
+        Keep the {cipher.protection.keyLabel.toLowerCase()} secret; anyone who has it can decrypt
         every value.
       </div>
     {/if}

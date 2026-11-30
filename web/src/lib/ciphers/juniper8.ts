@@ -153,9 +153,7 @@ export const juniper8: Cipher = {
   magic: "$8$",
   tagline:
     "Juniper/HPE type 8 ($8$): master-password-keyed AES-256-GCM encryption for JUNOS secrets.",
-  reversible: false,
-  keyed: true,
-  keyLabel: "Master password",
+  protection: { type: "encryption", keyLabel: "Master password" },
   status: "available",
   notes: [
     "$8$ is real authenticated encryption: PBKDF2-HMAC-SHA256 derives an AES-256-GCM key from the master password.",

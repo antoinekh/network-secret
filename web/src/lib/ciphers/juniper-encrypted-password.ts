@@ -448,9 +448,7 @@ export const juniperEncryptedPassword: Cipher = {
   magic: "$5$/$6$",
   tagline:
     "JUNOS local-user password hashes: Unix SHA-crypt ($5$ sha256-crypt, $6$ sha512-crypt). One-way: you can verify a password against it, not recover one.",
-  reversible: false,
-  keyed: false,
-  oneWay: true,
+  protection: { type: "hash" },
   status: "available",
   notes: [
     "Drepper's SHA-crypt: the same digest-chain algorithm keyed by sha256 ($5$) or sha512 ($6$), run for rounds (5000 by default) over the password and a salt.",

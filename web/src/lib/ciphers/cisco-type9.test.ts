@@ -27,7 +27,7 @@ describe("cisco type 9", () => {
   });
 
   it("is marked one-way and its decode throws", async () => {
-    expect(ciscoType9.oneWay).toBe(true);
+    expect(ciscoType9.protection.type).toBe("hash");
     await expect(ciscoType9.decode(HASH)).rejects.toThrow(/one-way/);
   });
 

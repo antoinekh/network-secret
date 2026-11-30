@@ -162,9 +162,7 @@ export const ciscoType6: Cipher = {
   magic: "",
   tagline:
     "IOS's reversible AES format for secrets the device must read back, such as BGP, RADIUS and TACACS keys. Keyed by the device master key.",
-  reversible: false,
-  keyed: true,
-  keyLabel: "Master key",
+  protection: { type: "encryption", keyLabel: "Master key" },
   status: "available",
   notes: [
     "The master key is the one set with: key config-key password-encrypt. Without it a type 6 value cannot be recovered.",

@@ -13,6 +13,18 @@ import type { Component } from "svelte";
 
 export type CipherStatus = "available" | "planned";
 
+/**
+ * How a format protects its secret. One field rather than separate flags, so
+ * a format cannot claim to be both one-way and reversible.
+ */
+export type Protection =
+  /** Reversible by anyone: the algorithm is public and takes no key. */
+  | { type: "obfuscation" }
+  /** Reversible only with the key that `keyLabel` names in the key field. */
+  | { type: "encryption"; keyLabel: string }
+  /** One-way: the converter offers Hash and Verify, as there is nothing to decode. */
+  | { type: "hash" };
+
 export interface CipherLink {
   /** Link text (e.g. the repo path). */
   label: string;
@@ -42,17 +54,7 @@ export interface CipherInfo {
   magic: string;
   /** One-line description. */
   tagline: string;
-  /** Whether the format is reversible without a key (obfuscation vs encryption). */
-  reversible: boolean;
-  /** Whether a key/master password is required. */
-  keyed: boolean;
-  /** Label for the key field, when keyed. */
-  keyLabel?: string;
-  /**
-   * One-way hash. The converter offers Hash and Verify instead of Encode and
-   * Decode, because there is nothing to decode.
-   */
-  oneWay?: boolean;
+  protection: Protection;
   /** "available" formats are interactive; "planned" render as a teaser. */
   status: CipherStatus;
   /** Short explanatory bullets shown on the format page. */

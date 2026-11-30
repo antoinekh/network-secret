@@ -91,9 +91,7 @@ export const nokiaCustomHash: Cipher = {
   vendor: "Nokia SR OS",
   magic: "",
   tagline: "Deterministic AES-ECB hash-control secrets for SR OS, portable across nodes that share the key.",
-  reversible: false,
-  keyed: true,
-  keyLabel: "Shared AES key",
+  protection: { type: "encryption", keyLabel: "Shared AES key" },
   status: "available",
   notes: [
     "SR OS hash-control custom-hash: AES in ECB mode with PKCS#7 padding, base64 output, written as '<base64> custom'.",

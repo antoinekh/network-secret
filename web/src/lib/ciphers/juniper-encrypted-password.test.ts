@@ -286,7 +286,7 @@ describe("juniper encrypted-password: $1$ (md5crypt) is explicitly out of scope"
 
 describe("juniper encrypted-password: decode always throws", () => {
   it("is marked one-way and its decode throws", () => {
-    expect(juniperEncryptedPassword.oneWay).toBe(true);
+    expect(juniperEncryptedPassword.protection.type).toBe("hash");
   });
 
   it("throws for a real vector", async () => {

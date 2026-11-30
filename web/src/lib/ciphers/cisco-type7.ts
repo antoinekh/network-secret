@@ -71,8 +71,7 @@ export const ciscoType7: Cipher = {
   magic: "",
   tagline:
     "IOS's legacy password obfuscation. The key ships inside every image, so anyone can read it. Still everywhere in existing configs.",
-  reversible: true,
-  keyed: false,
+  protection: { type: "obfuscation" },
   status: "available",
   notes: [
     "A two-digit decimal seed, then hex pairs. Each byte is XORed with a fixed 53-character key compiled into IOS.",
