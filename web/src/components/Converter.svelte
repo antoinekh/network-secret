@@ -2,6 +2,7 @@
   import { untrack } from "svelte";
   import type { Cipher } from "../lib/ciphers/types";
   import { unwrapValue } from "../lib/normalize";
+  import { IDLE, settle, start, type RunOutcome, type RunState } from "../lib/run-state";
   import CopyButton from "./CopyButton.svelte";
 
   let { cipher }: { cipher: Cipher } = $props();
@@ -27,8 +28,8 @@
   let candidate = $state("");
   let key = $state("");
   let showKey = $state(false);
-  let busy = $state(false);
-  let result = $state<{ ok: boolean; value: string } | null>(null);
+  let run = $state.raw<RunState>(IDLE);
+  const busy = $derived(run.status === "running");
 
   // The variant selector only makes sense while hashing: it picks the format
   // encode() produces, and is meaningless for Decode/Verify.
@@ -51,31 +52,31 @@
   function setMode(next: Mode) {
     if (next === mode) return;
     mode = next;
-    result = null;
+    run = IDLE;
   }
 
-  async function run() {
-    busy = true;
-    result = null;
-    try {
-      // Config values are pasted wrapped in quotes; strip them for decode and
-      // for the key. Plaintext to encode is left exactly as typed.
-      const k = unwrapValue(key) || undefined;
-      if (mode === "verify") {
-        if (!cipher.verify) throw new Error("This format cannot verify");
-        const match = await cipher.verify(unwrapValue(input), candidate);
-        result = { ok: true, value: match ? "Match" : "No match" };
-      } else if (mode === "decode") {
-        result = { ok: true, value: await cipher.decode(unwrapValue(input), k) };
-      } else {
-        const v = cipher.variants ? variant : undefined;
-        result = { ok: true, value: await cipher.encode(input, k, v) };
-      }
-    } catch (e) {
-      result = { ok: false, value: e instanceof Error ? e.message : String(e) };
-    } finally {
-      busy = false;
+  async function compute(): Promise<string> {
+    // Config values are pasted wrapped in quotes; strip them for decode and
+    // for the key. Plaintext to encode is left exactly as typed.
+    const k = unwrapValue(key) || undefined;
+    if (mode === "verify") {
+      if (!cipher.verify) throw new Error("This format cannot verify");
+      return (await cipher.verify(unwrapValue(input), candidate)) ? "Match" : "No match";
     }
+    if (mode === "decode") return cipher.decode(unwrapValue(input), k);
+    return cipher.encode(input, k, cipher.variants ? variant : undefined);
+  }
+
+  async function execute() {
+    const current = start();
+    run = current;
+    let outcome: RunOutcome;
+    try {
+      outcome = { ok: true, value: await compute() };
+    } catch (e) {
+      outcome = { ok: false, message: e instanceof Error ? e.message : String(e) };
+    }
+    run = settle(run, current.id, outcome);
   }
 
   function fillExample() {
@@ -84,7 +85,7 @@
     input = mode === "encode" ? ex.plaintext : ex.encoded;
     if (mode === "verify") candidate = ex.plaintext;
     if (ex.key) key = ex.key;
-    void run();
+    void execute();
   }
 </script>
 
@@ -103,7 +104,7 @@
   <form
     onsubmit={(e) => {
       e.preventDefault();
-      void run();
+      void execute();
     }}
   >
     <label class="field">
@@ -177,21 +178,19 @@
   </form>
 
   <div aria-live="polite">
-    {#if result}
-      {#if result.ok}
-        <div class="out ok">
-          <span class="lab eyebrow">Result</span>
-          <div class="out-row">
-            <code class="mono val">{result.value || "(empty string)"}</code>
-            <CopyButton text={result.value} />
-          </div>
+    {#if run.status === "succeeded"}
+      <div class="out ok">
+        <span class="lab eyebrow">Result</span>
+        <div class="out-row">
+          <code class="mono val">{run.value || "(empty string)"}</code>
+          <CopyButton text={run.value} />
         </div>
-      {:else}
-        <div class="out err">
-          <span class="lab eyebrow">Error</span>
-          <p class="mono">{result.value}</p>
-        </div>
-      {/if}
+      </div>
+    {:else if run.status === "failed"}
+      <div class="out err">
+        <span class="lab eyebrow">Error</span>
+        <p class="mono">{run.message}</p>
+      </div>
     {/if}
   </div>
 

@@ -4,6 +4,10 @@ All notable changes to this project are documented here. This covers both the Py
 
 ## Unreleased
 
+### Fixed
+
+- Website: a slow run no longer shows its result under the wrong tab. Switching tab or starting a new run while a hash is still computing (a Nokia `$2y$` verify at cost 16 takes several seconds) used to let the older run write its result over the new tab or the newer run; each run is now tracked by id and an outcome that no longer belongs to the screen is dropped (`web/src/lib/run-state.ts`).
+
 ## v0.4.0 - 2026-08-20
 
 ### Added
