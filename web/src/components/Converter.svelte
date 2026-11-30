@@ -1,4 +1,5 @@
 <script lang="ts">
+  import { untrack } from "svelte";
   import type { Cipher } from "../lib/ciphers/types";
   import { unwrapValue } from "../lib/normalize";
   import CopyButton from "./CopyButton.svelte";
@@ -18,33 +19,20 @@
     return m === "decode" ? "Decode" : "Verify";
   }
 
-  let mode = $state<Mode>("decode");
+  // The route remounts this component whenever the cipher changes, so the
+  // initial values below never go stale.
+  let mode = $state<Mode>(untrack(() => modes[0]));
+  let variant = $state(untrack(() => cipher.variants?.[0].value ?? ""));
   let input = $state("");
   let candidate = $state("");
   let key = $state("");
   let showKey = $state(false);
-  let variant = $state("");
   let busy = $state(false);
   let result = $state<{ ok: boolean; value: string } | null>(null);
 
   // The variant selector only makes sense while hashing: it picks the format
   // encode() produces, and is meaningless for Decode/Verify.
   const showVariant = $derived(mode === "encode" && cipher.variants !== undefined);
-
-  // A one-way cipher starts on Hash; everything else starts on Decode.
-  // This only resets `mode`: it relies on App.svelte mounting this component
-  // under {#key routeKey}, which remounts it on every route change so
-  // `input`, `candidate` and `key` also start fresh. If Converter is ever
-  // reused without that wrapper, those fields will need resetting here too.
-  $effect(() => {
-    if (!modes.includes(mode)) {
-      mode = modes[0];
-      result = null;
-    }
-    if (cipher.variants && !cipher.variants.some((v) => v.value === variant)) {
-      variant = cipher.variants[0].value;
-    }
-  });
 
   const inputLabel = $derived(
     mode === "decode"
