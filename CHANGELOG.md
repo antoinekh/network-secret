@@ -8,6 +8,7 @@ All notable changes to this project are documented here. This covers both the Py
 
 - Website: a slow run no longer shows its result under the wrong tab. Switching tab or starting a new run while a hash is still computing (a Nokia `$2y$` verify at cost 16 takes several seconds) used to let the older run write its result over the new tab or the newer run; each run is now tracked by id and an outcome that no longer belongs to the screen is dropped (`web/src/lib/run-state.ts`).
 - Website: the theme follows the OS light/dark preference, live, until the user picks one with the toggle. The first visit used to save the OS preference as if the user had chosen it, so later OS changes were ignored.
+- Website: the Copy button shows "Copy failed" when the browser blocks the clipboard, instead of doing nothing visible.
 
 ## v0.4.0 - 2026-08-20
 

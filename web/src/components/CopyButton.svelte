@@ -1,22 +1,45 @@
 <script lang="ts">
+  import { onDestroy } from "svelte";
+
   let { text }: { text: string } = $props();
-  let copied = $state(false);
+
+  type CopyStatus = "idle" | "copied" | "failed";
+  const LABELS: Record<CopyStatus, string> = {
+    idle: "Copy",
+    copied: "Copied",
+    failed: "Copy failed",
+  };
+
+  let status = $state<CopyStatus>("idle");
   let timer: ReturnType<typeof setTimeout> | undefined;
+
+  function report(outcome: "copied" | "failed") {
+    status = outcome;
+    clearTimeout(timer);
+    timer = setTimeout(() => (status = "idle"), 1300);
+  }
 
   async function copy() {
     try {
       await navigator.clipboard.writeText(text);
-      copied = true;
-      clearTimeout(timer);
-      timer = setTimeout(() => (copied = false), 1300);
+      report("copied");
     } catch {
-      /* clipboard blocked; ignore */
+      report("failed");
     }
   }
+
+  onDestroy(() => clearTimeout(timer));
 </script>
 
-<button class="copy" class:copied onclick={copy} disabled={!text} type="button">
-  {copied ? "Copied" : "Copy"}
+<button
+  class="copy"
+  class:copied={status === "copied"}
+  class:failed={status === "failed"}
+  onclick={copy}
+  disabled={!text}
+  type="button"
+>
+  {LABELS[status]}
 </button>
 
 <style>
@@ -48,6 +71,10 @@
   .copied {
     color: #fff;
     background: var(--accent);
+    border-color: var(--accent);
+  }
+  .failed {
+    color: var(--accent-press);
     border-color: var(--accent);
   }
 </style>
