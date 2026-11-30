@@ -2,7 +2,7 @@
   import { path, link } from "../lib/router";
   import { catalogue } from "../lib/ciphers/registry";
   import { toggleVendor, vendorGroups } from "../lib/nav";
-  import { theme, toggleTheme } from "../lib/theme";
+  import { setTheme, theme } from "../lib/theme";
 
   const groups = vendorGroups(catalogue);
   let open = $state<string | null>(null);
@@ -50,7 +50,7 @@
       >
       <button
         class="theme mono"
-        onclick={toggleTheme}
+        onclick={() => setTheme($theme === "dark" ? "light" : "dark")}
         aria-label={$theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
         title={$theme === "dark" ? "Switch to light theme" : "Switch to dark theme"}
       >
