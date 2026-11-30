@@ -81,6 +81,10 @@ describe("nextOpenVendor", () => {
     expect(nextOpenVendor("Cisco IOS", { type: "leave", vendor: "Cisco IOS" })).toBeNull();
   });
 
+  it("keeps another vendor's menu open when the pointer leaves", () => {
+    expect(nextOpenVendor("Cisco IOS", { type: "leave", vendor: "Juniper/HPE" })).toBe("Cisco IOS");
+  });
+
   it("closes any menu on dismiss", () => {
     expect(nextOpenVendor("Cisco IOS", { type: "dismiss" })).toBeNull();
   });

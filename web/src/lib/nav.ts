@@ -37,7 +37,9 @@ export function nextOpenVendor(current: string | null, event: MenuEvent): string
     case "hover":
       return event.vendor;
     case "leave":
-      return null;
+      // A menu opened by click or keyboard must survive the pointer leaving
+      // another vendor.
+      return current === event.vendor ? null : current;
     case "press":
       return current === event.vendor ? null : event.vendor;
     case "dismiss":
