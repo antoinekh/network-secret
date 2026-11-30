@@ -24,15 +24,23 @@ export function vendorGroups(entries: CatalogueEntry[]): VendorGroup[] {
   return groups;
 }
 
-/**
- * The vendor nav button's click handler: open the clicked vendor's menu, or
- * close it if it was already open. Pulled out of `Header.svelte` so the
- * toggle rule itself - independent of *when* a click fires relative to hover
- * or focus - has a unit test. It does not, and cannot, pin the browser event
- * ordering (mouseenter -> mousedown -> focus -> click) that caused the race
- * this function's extraction fixed; that needs a real pointer/DOM
- * environment this project's test setup does not have.
- */
-export function toggleVendor(current: string | null, vendor: string): string | null {
-  return current === vendor ? null : vendor;
+/** A gesture on a vendor menu, named after the vendor it came from. */
+export type MenuEvent =
+  | { type: "hover"; vendor: string }
+  | { type: "leave"; vendor: string }
+  | { type: "press"; vendor: string }
+  | { type: "dismiss" };
+
+/** The vendor whose menu is open after `event`, or null when all are closed. */
+export function nextOpenVendor(current: string | null, event: MenuEvent): string | null {
+  switch (event.type) {
+    case "hover":
+      return event.vendor;
+    case "leave":
+      return null;
+    case "press":
+      return current === event.vendor ? null : event.vendor;
+    case "dismiss":
+      return null;
+  }
 }

@@ -1,6 +1,6 @@
 import { describe, expect, it, vi } from "vitest";
 import { catalogue } from "./ciphers/registry";
-import { toggleVendor, vendorGroups } from "./nav";
+import { nextOpenVendor, vendorGroups } from "./nav";
 
 // Importing the catalogue pulls in the explainer components, which use the
 // `link` action from `./router`. That module reads `window.location` at
@@ -60,16 +60,28 @@ describe("vendorGroups", () => {
   });
 });
 
-describe("toggleVendor", () => {
-  it("opens a vendor's menu from closed", () => {
-    expect(toggleVendor(null, "Cisco IOS")).toBe("Cisco IOS");
+describe("nextOpenVendor", () => {
+  it("opens a vendor's menu on press from closed", () => {
+    expect(nextOpenVendor(null, { type: "press", vendor: "Cisco IOS" })).toBe("Cisco IOS");
   });
 
-  it("closes the vendor's own menu when clicked again", () => {
-    expect(toggleVendor("Cisco IOS", "Cisco IOS")).toBeNull();
+  it("closes the vendor's own menu when pressed again", () => {
+    expect(nextOpenVendor("Cisco IOS", { type: "press", vendor: "Cisco IOS" })).toBeNull();
   });
 
-  it("switches straight to a different vendor without needing a second click", () => {
-    expect(toggleVendor("Juniper/HPE", "Cisco IOS")).toBe("Cisco IOS");
+  it("switches straight to a different vendor on press", () => {
+    expect(nextOpenVendor("Juniper/HPE", { type: "press", vendor: "Cisco IOS" })).toBe("Cisco IOS");
+  });
+
+  it("opens the hovered vendor's menu", () => {
+    expect(nextOpenVendor(null, { type: "hover", vendor: "Cisco IOS" })).toBe("Cisco IOS");
+  });
+
+  it("closes the vendor's own menu when the pointer leaves it", () => {
+    expect(nextOpenVendor("Cisco IOS", { type: "leave", vendor: "Cisco IOS" })).toBeNull();
+  });
+
+  it("closes any menu on dismiss", () => {
+    expect(nextOpenVendor("Cisco IOS", { type: "dismiss" })).toBeNull();
   });
 });

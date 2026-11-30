@@ -1,12 +1,16 @@
 <script lang="ts">
   import { path, link } from "../lib/router";
   import { catalogue } from "../lib/ciphers/registry";
-  import { toggleVendor, vendorGroups } from "../lib/nav";
+  import { nextOpenVendor, vendorGroups, type MenuEvent } from "../lib/nav";
   import { setTheme, theme } from "../lib/theme";
 
   const groups = vendorGroups(catalogue);
   let open = $state<string | null>(null);
   const triggers: Record<string, HTMLButtonElement> = {};
+
+  function dispatch(event: MenuEvent) {
+    open = nextOpenVendor(open, event);
+  }
 
   // Touch browsers synthesise mouseenter on tap, which would fight the click
   // toggle below. Only attach hover on devices that genuinely hover.
@@ -25,7 +29,7 @@
   function onKeydown(event: KeyboardEvent) {
     if (event.key !== "Escape") return;
     const wasOpen = open;
-    open = null;
+    dispatch({ type: "dismiss" });
     // Return focus to the trigger the menu came from, rather than letting it
     // fall to <body> when the focused menu item is removed from the DOM.
     if (wasOpen) triggers[wasOpen]?.focus();
@@ -65,8 +69,8 @@
         <div
           class="group"
           role="none"
-          onmouseenter={canHover ? () => (open = group.vendor) : undefined}
-          onmouseleave={canHover ? () => (open = null) : undefined}
+          onmouseenter={canHover ? () => dispatch({ type: "hover", vendor: group.vendor }) : undefined}
+          onmouseleave={canHover ? () => dispatch({ type: "leave", vendor: group.vendor }) : undefined}
         >
           <button
             class="tab"
@@ -75,7 +79,7 @@
             bind:this={triggers[group.vendor]}
             onclick={(e) => {
               e.stopPropagation();
-              open = toggleVendor(open, group.vendor);
+              dispatch({ type: "press", vendor: group.vendor });
             }}
           >
             {group.vendor}<span class="caret" aria-hidden="true">▾</span>
@@ -114,7 +118,7 @@
   </nav>
 </header>
 
-<svelte:window onkeydown={onKeydown} onclick={() => (open = null)} />
+<svelte:window onkeydown={onKeydown} onclick={() => dispatch({ type: "dismiss" })} />
 
 <style>
   .hdr {

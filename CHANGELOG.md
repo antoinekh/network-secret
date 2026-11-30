@@ -10,6 +10,10 @@ All notable changes to this project are documented here. This covers both the Py
 - Website: the theme follows the OS light/dark preference, live, until the user picks one with the toggle. The first visit used to save the OS preference as if the user had chosen it, so later OS changes were ignored.
 - Website: the Copy button shows "Copy failed" when the browser blocks the clipboard, instead of doing nothing visible.
 
+### Changed
+
+- Website: every change to the open vendor menu goes through one function (`nextOpenVendor` in `web/src/lib/nav.ts`).
+
 ## v0.4.0 - 2026-08-20
 
 ### Added
